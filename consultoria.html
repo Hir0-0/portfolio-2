@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Serviços — VEUZ</title>
+  <link rel="stylesheet" href="shared/css/base.css">
+  <link rel="stylesheet" href="shared/css/loading.css">
+  <link rel="stylesheet" href="shared/css/layout.css">
+  <link rel="stylesheet" href="shared/css/terminal.css">
+  <link rel="stylesheet" href="shared/css/theme.css">
+  <style>
+    .services-page { padding: 40px 0 80px; }
+    .services-header { text-align: center; margin-bottom: 60px; }
+    .services-header h1 { font-size: 3rem; margin-bottom: 8px; }
+    .services-header p { color: var(--text-muted); max-width: 600px; margin: 0 auto; }
+
+    /* Serviços */
+    .services-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 24px;
+      margin-bottom: 80px;
+    }
+    .service-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 32px;
+      cursor: pointer;
+      transition: all 0.3s;
+      position: relative;
+      overflow: hidden;
+    }
+    .service-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 3px;
+      background: var(--accent);
+      transform: scaleX(0);
+      transition: transform 0.3s;
+    }
+    .service-card:hover::before {
+      transform: scaleX(1);
+    }
+    .service-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--accent);
+      box-shadow: 0 8px 24px var(--shadow);
+    }
+    .service-icon {
+      font-size: 2.5rem;
+      margin-bottom: 16px;
+    }
+    .service-card h3 {
+      font-size: 1.1rem;
+      margin-bottom: 8px;
+      color: var(--accent);
+    }
+    .service-card p {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+    }
+    .service-card .price {
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .service-card .price span {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      font-weight: 400;
+    }
+
+    /* Cases */
+    .cases-section { margin-bottom: 80px; }
+    .cases-section h2 {
+      text-align: center;
+      font-size: 2rem;
+      margin-bottom: 40px;
+    }
+    .cases-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+      gap: 24px;
+    }
+    .case-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      overflow: hidden;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+    .case-card:hover {
+      border-color: var(--accent);
+      transform: scale(1.01);
+    }
+    .case-img {
+      height: 200px;
+      background: linear-gradient(135deg, var(--blue), var(--blue-light));
+      position: relative;
+      overflow: hidden;
+    }
+    .case-img::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: repeating-linear-gradient(
+        45deg,
+        transparent,
+        transparent 10px,
+        rgba(255,255,255,0.03) 10px,
+        rgba(255,255,255,0.03) 20px
+      );
+    }
+    .case-content {
+      padding: 24px;
+    }
+    .case-content h3 {
+      font-size: 1.1rem;
+      margin-bottom: 8px;
+    }
+    .case-content p {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+    }
+    .case-tags {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .case-tags span {
+      font-size: 0.7rem;
+      padding: 4px 10px;
+      background: var(--bg-alt);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    /* Contato */
+    .contact-section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 48px;
+      max-width: 700px;
+      margin: 0 auto;
+    }
+    .contact-section h2 {
+      text-align: center;
+      font-size: 2rem;
+      margin-bottom: 8px;
+    }
+    .contact-section > p {
+      text-align: center;
+      color: var(--text-muted);
+      margin-bottom: 32px;
+    }
+    .form-group {
+      margin-bottom: 20px;
+    }
+    .form-group label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 8px;
+      color: var(--text-muted);
+    }
+    .form-group input,
+    .form-group textarea,
+    .form-group select {
+      width: 100%;
+      padding: 12px 16px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-family: var(--font-main);
+      font-size: 0.9rem;
+      transition: all 0.3s;
+    }
+    .form-group input:focus,
+    .form-group textarea:focus,
+    .form-group select:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+    .form-group textarea {
+      min-height: 120px;
+      resize: vertical;
+    }
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+    .submit-btn {
+      width: 100%;
+      padding: 16px;
+      background: var(--accent);
+      color: var(--bg);
+      border: none;
+      font-family: var(--font-main);
+      font-size: 0.9rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+    .submit-btn:hover {
+      background: var(--highlight);
+    }
+
+    /* Social */
+    .social-links {
+      display: flex;
+      justify-content: center;
+      gap: 16px;
+      margin-top: 32px;
+    }
+    .social-links a {
+      padding: 12px 24px;
+      border: 1px solid var(--border);
+      font-size: 0.8rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      transition: all 0.3s;
+    }
+    .social-links a:hover {
+      background: var(--accent);
+      color: var(--bg);
+      border-color: var(--accent);
+    }
+
+    /* Modal */
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.8);
+      z-index: 10001;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 40px;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      max-width: 600px;
+      width: 100%;
+      max-height: 80vh;
+      overflow-y: auto;
+      position: relative;
+    }
+    .modal-header {
+      padding: 24px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .modal-header h3 {
+      font-size: 1.2rem;
+      color: var(--accent);
+    }
+    .modal-close {
+      background: transparent;
+      border: none;
+      color: var(--text);
+      font-size: 1.5rem;
+      cursor: pointer;
+      width: 40px;
+      height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .modal-body {
+      padding: 24px;
+    }
+    .modal-body p {
+      font-size: 0.9rem;
+      line-height: 1.7;
+      color: var(--text-muted);
+    }
+    .modal-body ul {
+      margin: 16px 0;
+      padding-left: 20px;
+    }
+    .modal-body li {
+      margin-bottom: 8px;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+    .modal-cta {
+      padding: 24px;
+      border-top: 1px solid var(--border);
+      text-align: center;
+    }
+
+    @media (max-width: 768px) {
+      .form-row { grid-template-columns: 1fr; }
+      .contact-section { padding: 24px; }
+      .cases-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body class="scanlines">
+
+<div id="loading-screen">
+  <div class="loading-content">
+    <pre class="ascii-logo">
+    ██╗   ██╗███████╗██╗   ██╗ █████╗ 
+    ██║   ██║██╔════╝██║   ██║██╔══██╗
+    ██║   ██║█████╗  ██║   ██║███████║
+    ╚██╗ ██╔╝██╔══╝  ██║   ██║██╔══██║
+     ╚████╔╝ ██║     ╚██████╔╝██║  ██║
+      ╚═══╝  ╚═╝      ╚═════╝ ╚═╝  ╚═╝
+    </pre>
+    <div class="loading-text">CARREGANDO_<span class="cursor"></span></div>
+    <div class="progress-container"><div class="progress-bar"></div></div>
+    <div class="progress-percent">0%</div>
+    <button class="sound-toggle" type="button">[SOM: ON]</button>
+  </div>
+</div>
+
+<header class="site-header">
+  <div class="header-inner">
+    <a href="index.html" class="logo">VEUZ<span>.</span></a>
+    <nav class="main-nav">
+      <a href="index.html" class="nav-link">Home</a>
+      <a href="galeria.html" class="nav-link">Galeria</a>
+      <a href="beats.html" class="nav-link">Beats</a>
+      <a href="prototipos.html" class="nav-link">Protótipos</a>
+      <a href="consultoria.html" class="nav-link">Serviços</a>
+      <a href="diario/index.html" class="nav-link">Diário</a>
+    </nav>
+    <div style="display:flex;align-items:center;">
+      <button class="theme-toggle" id="theme-toggle" type="button">[DARK]</button>
+      <button class="mobile-menu-btn" id="mobile-menu-btn" type="button">☰</button>
+    </div>
+  </div>
+  <nav class="mobile-nav" id="mobile-nav">
+    <a href="index.html" class="nav-link">Home</a>
+    <a href="galeria.html" class="nav-link">Galeria</a>
+    <a href="beats.html" class="nav-link">Beats</a>
+    <a href="prototipos.html" class="nav-link">Protótipos</a>
+    <a href="consultoria.html" class="nav-link">Serviços</a>
+    <a href="diario/index.html" class="nav-link">Diário</a>
+  </nav>
+</header>
+
+<canvas id="bg-canvas"></canvas>
+<div id="bg-3d-container" style="display:none;"></div>
+<div class="bg-switch" id="bg-switch">
+  <button data-mode="2d" class="active">[2D]</button>
+  <span class="separator">•</span>
+  <button data-mode="3d">[3D]</button>
+</div>
+
+<main>
+  <div class="services-page container">
+    <div class="services-header">
+      <h1>SERVIÇOS</h1>
+      <p>Consultoria criativa, ilustração e desenvolvimento para marcas e projetos que buscam diferenciação visual e estratégica.</p>
+    </div>
+
+    <!-- Serviços -->
+    <div class="services-grid" id="services-grid">
+      <div class="service-card" data-service="ilustracao">
+        <div class="service-icon">🎨</div>
+        <h3>Ilustração Digital</h3>
+        <p>Arte conceitual, personagens, capas de álbum e ilustrações editoriais com estilo único e experimental.</p>
+        <div class="price">R$ 500<span> / projeto</span></div>
+      </div>
+      <div class="service-card" data-service="branding">
+        <div class="service-icon">🏷️</div>
+        <h3>Branding & Identidade</h3>
+        <p>Desenvolvimento de identidade visual completa: logo, paleta, tipografia e diretrizes de uso.</p>
+        <div class="price">R$ 1.200<span> / projeto</span></div>
+      </div>
+      <div class="service-card" data-service="web">
+        <div class="service-icon">💻</div>
+        <h3>Desenvolvimento Web</h3>
+        <p>Sites, landing pages e experiências interativas com foco em performance e design criativo.</p>
+        <div class="price">R$ 2.000<span> / projeto</span></div>
+      </div>
+      <div class="service-card" data-service="consultoria">
+        <div class="service-icon">📊</div>
+        <h3>Consultoria de Marketing</h3>
+        <p>Estratégia digital, posicionamento de marca e planejamento de conteúdo para crescimento orgânico.</p>
+        <div class="price">R$ 800<span> / mês</span></div>
+      </div>
+      <div class="service-card" data-service="sound">
+        <div class="service-icon">🎵</div>
+        <h3>Sound Design</h3>
+        <p>Criação de trilhas sonoras, efeitos e identidade sonora para projetos visuais e games.</p>
+        <div class="price">R$ 600<span> / projeto</span></div>
+      </div>
+      <div class="service-card" data-service="workshop">
+        <div class="service-icon">🎓</div>
+        <h3>Workshops & Palestras</h3>
+        <p>Workshops de ilustração digital, produção musical e desenvolvimento criativo para equipes e eventos.</p>
+        <div class="price">R$ 1.500<span> / evento</span></div>
+      </div>
+    </div>
+
+    <!-- Cases -->
+    <div class="cases-section">
+      <h2>CASES</h2>
+      <div class="cases-grid" id="cases-grid">
+        <div class="case-card" data-case="portfolio">
+          <div class="case-img"></div>
+          <div class="case-content">
+            <h3>Este Portfólio</h3>
+            <p>Site portfolio completo com fundo interativo 2D/3D, tema claro/escuro, galeria, player de beats e sistema de blog com 11ty.</p>
+            <div class="case-tags">
+              <span>HTML/CSS/JS</span>
+              <span>Three.js</span>
+              <span>11ty</span>
+              <span>GitHub Pages</span>
+            </div>
+          </div>
+        </div>
+        <div class="case-card" data-case="marca-x">
+          <div class="case-img" style="background:linear-gradient(135deg,var(--orange),var(--red));"></div>
+          <div class="case-content">
+            <h3>Identidade Marca X</h3>
+            <p>Rebranding completo incluindo logo, paleta de cores, tipografia e aplicações em redes sociais e materiais impressos.</p>
+            <div class="case-tags">
+              <span>Branding</span>
+              <span>Ilustração</span>
+              <span>Social Media</span>
+            </div>
+          </div>
+        </div>
+        <div class="case-card" data-case="app-y">
+          <div class="case-img" style="background:linear-gradient(135deg,var(--green-terminal),var(--blue));"></div>
+          <div class="case-content">
+            <h3>App Y — Protótipo Interativo</h3>
+            <p>Protótipo navegável de app mobile com animações fluidas, microinterações e design system completo.</p>
+            <div class="case-tags">
+              <span>UI/UX</span>
+              <span>Prototipagem</span>
+              <span>Figma</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Contato -->
+    <div class="contact-section">
+      <h2>VAMOS CONVERSAR</h2>
+      <p>Tem um projeto em mente? Me conta os detalhes.</p>
+
+      <form action="https://formspree.io/f/YOUR_FORM_ID" method="POST" id="contact-form">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="nome">Nome</label>
+            <input type="text" id="nome" name="nome" required placeholder="Seu nome">
+          </div>
+          <div class="form-group">
+            <label for="email">Email</label>
+            <input type="email" id="email" name="email" required placeholder="seu@email.com">
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="servico">Serviço de Interesse</label>
+          <select id="servico" name="servico" required>
+            <option value="">Selecione...</option>
+            <option value="ilustracao">Ilustração Digital</option>
+            <option value="branding">Branding & Identidade</option>
+            <option value="web">Desenvolvimento Web</option>
+            <option value="consultoria">Consultoria de Marketing</option>
+            <option value="sound">Sound Design</option>
+            <option value="workshop">Workshops & Palestras</option>
+            <option value="outro">Outro</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="mensagem">Mensagem</label>
+          <textarea id="mensagem" name="mensagem" required placeholder="Conte-me sobre seu projeto..."></textarea>
+        </div>
+        <button type="submit" class="submit-btn">Enviar Mensagem</button>
+      </form>
+
+      <div class="social-links">
+        <a href="https://github.com/veuz" target="_blank">GitHub</a>
+        <a href="https://instagram.com/veuz" target="_blank">Instagram</a>
+        <a href="https://soundcloud.com/veuz" target="_blank">SoundCloud</a>
+        <a href="mailto:contato@veuz.dev">Email</a>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- Modal -->
+<div class="modal-overlay" id="modal-overlay">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 id="modal-title">Título</h3>
+      <button class="modal-close" id="modal-close">×</button>
+    </div>
+    <div class="modal-body" id="modal-body">
+      <!-- Conteúdo via JS -->
+    </div>
+    <div class="modal-cta">
+      <a href="#contact-form" class="btn btn-primary" onclick="closeModal()">Solicitar Orçamento</a>
+    </div>
+  </div>
+</div>
+
+<footer class="site-footer">
+  <div class="container">
+    <p>© 2026 VEUZ — Ilustrador • Produtor • Desenvolvedor • Consultor</p>
+    <p style="margin-top:8px;">
+      <a href="https://github.com/veuz" target="_blank">GitHub</a> • 
+      <a href="https://instagram.com/veuz" target="_blank">Instagram</a> • 
+      <a href="https://soundcloud.com/veuz" target="_blank">SoundCloud</a>
+    </p>
+  </div>
+</footer>
+
+<script src="shared/js/utils.js"></script>
+<script src="shared/js/loading.js"></script>
+<script src="shared/js/background-2d.js"></script>
+<script src="shared/js/background-3d.js"></script>
+<script src="shared/js/background-switch.js"></script>
+<script src="shared/js/menu.js"></script>
+<script src="shared/js/theme-toggle.js"></script>
+
+<script>
+// Dados dos serviços
+const servicesData = {
+  ilustracao: {
+    title: 'Ilustração Digital',
+    content: `
+      <p>Ofereço ilustrações digitais personalizadas para diversas finalidades:</p>
+      <ul>
+        <li>Arte conceitual para games e filmes</li>
+        <li>Ilustrações editoriais para revistas e livros</li>
+        <li>Capas de álbum e arte para streaming</li>
+        <li>Personagens e cenários para projetos pessoais</li>
+        <li>Arte para redes sociais e campanhas</li>
+      </ul>
+      <p>Processo: briefing → sketch → aprovação → finalização → entrega em alta resolução.</p>
+      <p><strong>Prazo médio:</strong> 5-10 dias úteis dependendo da complexidade.</p>
+    `
+  },
+  branding: {
+    title: 'Branding & Identidade',
+    content: `
+      <p>Desenvolvimento completo de identidade visual:</p>
+      <ul>
+        <li>Pesquisa e análise de mercado</li>
+        <li>Design de logo e variações</li>
+        <li>Paleta de cores e tipografia</li>
+        <li>Diretrizes de uso da marca</li>
+        <li>Aplicações em mockups</li>
+      </ul>
+      <p>Inclui 3 rodadas de revisão e arquivos em vetor e raster.</p>
+      <p><strong>Prazo médio:</strong> 15-20 dias úteis.</p>
+    `
+  },
+  web: {
+    title: 'Desenvolvimento Web',
+    content: `
+      <p>Sites e experiências web com foco em criatividade e performance:</p>
+      <ul>
+        <li>Landing pages e sites institucionais</li>
+        <li>Portfólios interativos e experimentais</li>
+        <li>Single Page Applications (SPA)</li>
+        <li>Integração com CMS (11ty, WordPress headless)</li>
+        <li>Otimização para SEO e acessibilidade</li>
+      </ul>
+      <p>Tecnologias: HTML/CSS/JS, React, Vue, Three.js, p5.js, Node.js.</p>
+      <p><strong>Prazo médio:</strong> 20-40 dias úteis.</p>
+    `
+  },
+  consultoria: {
+    title: 'Consultoria de Marketing',
+    content: `
+      <p>Estratégia digital para crescimento orgânico:</p>
+      <ul>
+        <li>Análise de posicionamento de marca</li>
+        <li>Planejamento de conteúdo</li>
+        <li>Estratégia de redes sociais</li>
+        <li>SEO e otimização de conversão</li>
+        <li>Relatórios mensais de performance</li>
+      </ul>
+      <p>Modalidade mensal com reuniões quinzenais de acompanhamento.</p>
+    `
+  },
+  sound: {
+    title: 'Sound Design',
+    content: `
+      <p>Criação sonora para projetos visuais:</p>
+      <ul>
+        <li>Trilhas sonoras originais</li>
+        <li>Sound effects e Foley</li>
+        <li>Identidade sonora de marca</li>
+        <li>Mixagem e masterização</li>
+        <li>Music licensing guidance</li>
+      </ul>
+      <p>Entrega em formatos WAV, MP3 e stems separados.</p>
+      <p><strong>Prazo médio:</strong> 7-14 dias úteis.</p>
+    `
+  },
+  workshop: {
+    title: 'Workshops & Palestras',
+    content: `
+      <p>Workshops presenciais e online:</p>
+      <ul>
+        <li>Ilustração digital (Procreate, Photoshop, Illustrator)</li>
+        <li>Produção musical (Ableton, FL Studio)</li>
+        <li>Desenvolvimento criativo (HTML/CSS/JS, p5.js)</li>
+        <li>Branding e identidade visual</li>
+        <li>Marketing digital para criativos</li>
+      </ul>
+      <p>Duração: 2-4 horas. Material didático incluso.</p>
+    `
+  }
+};
+
+const casesData = {
+  portfolio: {
+    title: 'Este Portfólio',
+    content: `
+      <p>Desafio: criar um portfólio que reflita a identidade experimental e multidisciplinar do criador.</p>
+      <p>Solução: site estático com fundo interativo 2D/3D, tema claro/escuro, galeria com lightbox, player de beats com vinil virtual, sistema de protótipos com iframe e blog gerado via 11ty.</p>
+      <p><strong>Tecnologias:</strong> HTML5, CSS3, JavaScript vanilla, Three.js, 11ty, GitHub Pages.</p>
+      <p><strong>Destaques:</strong> Performance 95+ no Lighthouse, acessibilidade WCAG AA, design responsivo completo.</p>
+    `
+  },
+  'marca-x': {
+    title: 'Identidade Marca X',
+    content: `
+      <p>Desafio: reposicionar uma marca de streetwear para o mercado digital.</p>
+      <p>Solução: rebranding completo com logo minimalista, paleta neon/escura, tipografia customizada e diretrizes de uso. Aplicações em redes sociais, tags e embalagens.</p>
+      <p><strong>Resultado:</strong> +150% de engajamento nas redes sociais no primeiro mês.</p>
+    `
+  },
+  'app-y': {
+    title: 'App Y — Protótipo Interativo',
+    content: `
+      <p>Desafio: prototipar um app de meditação com experiência imersiva.</p>
+      <p>Solução: protótipo navegável com animações fluidas, microinterações, design system completo e testes de usabilidade.</p>
+      <p><strong>Ferramentas:</strong> Figma, Principle, After Effects.</p>
+    `
+  }
+};
+
+// Modal functions
+function openModal(type, key) {
+  const data = type === 'service' ? servicesData[key] : casesData[key];
+  if (!data) return;
+
+  document.getElementById('modal-title').textContent = data.title;
+  document.getElementById('modal-body').innerHTML = data.content;
+  document.getElementById('modal-overlay').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeModal() {
+  document.getElementById('modal-overlay').classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+// Event listeners
+document.querySelectorAll('.service-card').forEach(card => {
+  card.addEventListener('click', () => openModal('service', card.dataset.service));
+});
+
+document.querySelectorAll('.case-card').forEach(card => {
+  card.addEventListener('click', () => openModal('case', card.dataset.case));
+});
+
+document.getElementById('modal-close').addEventListener('click', closeModal);
+document.getElementById('modal-overlay').addEventListener('click', (e) => {
+  if (e.target.id === 'modal-overlay') closeModal();
+});
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') closeModal();
+});
+
+// Form
+const form = document.getElementById('contact-form');
+form.addEventListener('submit', (e) => {
+  // Formspree vai lidar com o envio
+  const btn = form.querySelector('.submit-btn');
+  btn.textContent = 'Enviando...';
+  btn.disabled = true;
+
+  setTimeout(() => {
+    btn.textContent = 'Mensagem Enviada!';
+    btn.style.background = 'var(--green-terminal)';
+    setTimeout(() => {
+      btn.textContent = 'Enviar Mensagem';
+      btn.style.background = '';
+      btn.disabled = false;
+      form.reset();
+    }, 2000);
+  }, 1500);
+});
+</script>
+
+</body>
+</html>

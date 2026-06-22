@@ -1,0 +1,33 @@
+/* ============================================
+   THEME-SPECIFIC OVERRIDES
+   ============================================ */
+
+/* Tema escuro: elementos específicos */
+[data-theme="dark"] .site-header {
+  background: rgba(17,17,17,0.95);
+}
+
+[data-theme="dark"] .card {
+  background: var(--dark-surface);
+  border-color: rgba(84,217,48,0.2);
+}
+
+[data-theme="dark"] .card:hover {
+  border-color: var(--green-terminal);
+  box-shadow: 0 4px 20px rgba(84,217,48,0.1);
+}
+
+/* Tema claro: elementos específicos */
+[data-theme="light"] .site-header {
+  background: rgba(242,232,213,0.95);
+}
+
+[data-theme="light"] .card {
+  background: var(--surface);
+  border-color: rgba(4,178,217,0.2);
+}
+
+[data-theme="light"] .card:hover {
+  border-color: var(--blue);
+  box-shadow: 0 4px 20px rgba(4,178,217,0.15);
+}

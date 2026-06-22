@@ -1,0 +1,244 @@
+/* ============================================
+   PORTFOLIO - BASE CSS
+   Variáveis, resets e utilitários globais
+   ============================================ */
+
+@import url('https://fonts.googleapis.com/css2?family=Science+Gothic:wght@300;400;500;600;700;800;900&display=swap');
+
+:root {
+  --font-main: 'Science Gothic', 'Courier New', monospace;
+
+  /* Cores */
+  --green-terminal: #54D930;
+  --cream: #F2E8D5;
+  --blue: #04B2D9;
+  --blue-light: #05AFF2;
+  --orange: #F2A03D;
+  --red: #F25430;
+  --black: #0a0a0a;
+  --dark-bg: #111111;
+  --dark-surface: #1a1a1a;
+
+  /* Tema Claro (default) */
+  --bg: var(--cream);
+  --bg-alt: #e8dcc8;
+  --text: var(--black);
+  --text-muted: #555;
+  --surface: #ffffff;
+  --surface-alt: #f5efe6;
+  --border: rgba(4,178,217,0.3);
+  --accent: var(--blue);
+  --accent-light: var(--blue-light);
+  --highlight: var(--orange);
+  --danger: var(--red);
+  --shadow: rgba(0,0,0,0.1);
+  --scanline-opacity: 0;
+}
+
+[data-theme="dark"] {
+  --bg: var(--dark-bg);
+  --bg-alt: var(--dark-surface);
+  --text: var(--green-terminal);
+  --text-muted: #7a9e6e;
+  --surface: var(--dark-surface);
+  --surface-alt: #222;
+  --border: rgba(84,217,48,0.3);
+  --accent: var(--green-terminal);
+  --accent-light: var(--cream);
+  --highlight: var(--orange);
+  --danger: var(--red);
+  --shadow: rgba(0,0,0,0.5);
+  --scanline-opacity: 0.05;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  font-size: 16px;
+}
+
+body {
+  font-family: var(--font-main);
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+  transition: background 0.4s ease, color 0.4s ease;
+  line-height: 1.6;
+}
+
+/* Scrollbar estilizada */
+::-webkit-scrollbar {
+  width: 8px;
+}
+::-webkit-scrollbar-track {
+  background: var(--bg-alt);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--accent);
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--highlight);
+}
+
+/* Seleção de texto */
+::selection {
+  background: var(--accent);
+  color: var(--bg);
+}
+
+/* Links */
+a {
+  color: var(--accent);
+  text-decoration: none;
+  transition: color 0.2s;
+}
+a:hover {
+  color: var(--highlight);
+}
+
+/* Tipografia */
+h1, h2, h3, h4, h5, h6 {
+  font-weight: 700;
+  line-height: 1.2;
+  margin-bottom: 0.5em;
+}
+
+p {
+  margin-bottom: 1em;
+}
+
+/* Botões */
+.btn {
+  display: inline-block;
+  padding: 12px 28px;
+  font-family: var(--font-main);
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  border: 2px solid var(--accent);
+  background: transparent;
+  color: var(--accent);
+  cursor: pointer;
+  transition: all 0.3s ease;
+  position: relative;
+  overflow: hidden;
+}
+.btn::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: var(--accent);
+  transition: left 0.3s ease;
+  z-index: -1;
+}
+.btn:hover::before {
+  left: 0;
+}
+.btn:hover {
+  color: var(--bg);
+}
+.btn-primary {
+  background: var(--accent);
+  color: var(--bg);
+}
+.btn-primary:hover {
+  background: var(--highlight);
+  border-color: var(--highlight);
+}
+
+/* Container */
+.container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+/* Utilitários */
+.text-center { text-align: center; }
+.mt-1 { margin-top: 0.5rem; }
+.mt-2 { margin-top: 1rem; }
+.mt-3 { margin-top: 2rem; }
+.mt-4 { margin-top: 3rem; }
+.mb-1 { margin-bottom: 0.5rem; }
+.mb-2 { margin-bottom: 1rem; }
+.mb-3 { margin-bottom: 2rem; }
+.mb-4 { margin-bottom: 3rem; }
+
+/* Scanlines overlay (apenas tema escuro) */
+.scanlines::after {
+  content: '';
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 2px,
+    rgba(0,0,0,0.03) 2px,
+    rgba(0,0,0,0.03) 4px
+  );
+  opacity: var(--scanline-opacity);
+  z-index: 9998;
+  transition: opacity 0.4s;
+}
+
+/* Glitch effect */
+@keyframes glitch {
+  0% { transform: translate(0); }
+  20% { transform: translate(-2px, 2px); }
+  40% { transform: translate(-2px, -2px); }
+  60% { transform: translate(2px, 2px); }
+  80% { transform: translate(2px, -2px); }
+  100% { transform: translate(0); }
+}
+.glitch {
+  position: relative;
+}
+.glitch::before,
+.glitch::after {
+  content: attr(data-text);
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+}
+.glitch::before {
+  color: var(--blue);
+  animation: glitch 2s infinite linear alternate-reverse;
+  clip-path: polygon(0 0, 100% 0, 100% 35%, 0 35%);
+}
+.glitch::after {
+  color: var(--red);
+  animation: glitch 3s infinite linear alternate-reverse;
+  clip-path: polygon(0 65%, 100% 65%, 100% 100%, 0 100%);
+}
+
+/* Fade in animation */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.fade-in {
+  animation: fadeIn 0.6s ease forwards;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  html { font-size: 14px; }
+  .container { padding: 0 16px; }
+}

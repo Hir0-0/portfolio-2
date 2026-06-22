@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Protótipos — VEUZ</title>
+  <link rel="stylesheet" href="shared/css/base.css">
+  <link rel="stylesheet" href="shared/css/loading.css">
+  <link rel="stylesheet" href="shared/css/layout.css">
+  <link rel="stylesheet" href="shared/css/terminal.css">
+  <link rel="stylesheet" href="shared/css/theme.css">
+  <style>
+    .proto-page { padding: 40px 0 80px; }
+    .proto-header { text-align: center; margin-bottom: 40px; }
+    .proto-header h1 { font-size: 3rem; margin-bottom: 8px; }
+
+    .proto-layout {
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      gap: 24px;
+      min-height: 70vh;
+    }
+
+    /* Sidebar */
+    .proto-sidebar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 20px;
+      height: fit-content;
+      position: sticky;
+      top: 100px;
+    }
+    .proto-sidebar h3 {
+      font-size: 0.9rem;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      margin-bottom: 16px;
+      color: var(--accent);
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+    .proto-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .proto-list-item {
+      padding: 10px 12px;
+      cursor: pointer;
+      transition: all 0.3s;
+      font-size: 0.85rem;
+      border-left: 3px solid transparent;
+    }
+    .proto-list-item:hover {
+      background: var(--surface-alt);
+      border-left-color: var(--accent);
+    }
+    .proto-list-item.active {
+      background: var(--surface-alt);
+      border-left-color: var(--accent);
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .proto-list-item .tag {
+      display: inline-block;
+      font-size: 0.65rem;
+      padding: 2px 6px;
+      background: var(--bg-alt);
+      margin-left: 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    /* Main area */
+    .proto-main {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+    .proto-iframe-container {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 16px;
+      position: relative;
+    }
+    .proto-iframe-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .proto-iframe-header h4 {
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+    .proto-iframe-header a {
+      font-size: 0.75rem;
+      padding: 6px 12px;
+      border: 1px solid var(--border);
+      transition: all 0.3s;
+    }
+    .proto-iframe-header a:hover {
+      background: var(--accent);
+      color: var(--bg);
+      border-color: var(--accent);
+    }
+    .proto-iframe-wrapper {
+      position: relative;
+      width: 100%;
+      height: 500px;
+      background: var(--bg-alt);
+      overflow: hidden;
+    }
+    .proto-iframe-wrapper iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+    }
+    .proto-iframe-wrapper .placeholder {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 100%;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      text-align: center;
+      padding: 40px;
+    }
+
+    /* Description */
+    .proto-desc {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 24px;
+    }
+    .proto-desc h3 {
+      font-size: 1.2rem;
+      margin-bottom: 12px;
+      color: var(--accent);
+    }
+    .proto-desc p {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      line-height: 1.7;
+    }
+    .proto-meta {
+      display: flex;
+      gap: 16px;
+      margin-top: 16px;
+      flex-wrap: wrap;
+    }
+    .proto-meta span {
+      font-size: 0.75rem;
+      padding: 4px 10px;
+      background: var(--bg-alt);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    @media (max-width: 768px) {
+      .proto-layout { grid-template-columns: 1fr; }
+      .proto-sidebar { position: static; }
+      .proto-iframe-wrapper { height: 300px; }
+    }
+  </style>
+</head>
+<body class="scanlines">
+
+<div id="loading-screen">
+  <div class="loading-content">
+    <pre class="ascii-logo">
+    ██╗   ██╗███████╗██╗   ██╗ █████╗ 
+    ██║   ██║██╔════╝██║   ██║██╔══██╗
+    ██║   ██║█████╗  ██║   ██║███████║
+    ╚██╗ ██╔╝██╔══╝  ██║   ██║██╔══██║
+     ╚████╔╝ ██║     ╚██████╔╝██║  ██║
+      ╚═══╝  ╚═╝      ╚═════╝ ╚═╝  ╚═╝
+    </pre>
+    <div class="loading-text">CARREGANDO_<span class="cursor"></span></div>
+    <div class="progress-container"><div class="progress-bar"></div></div>
+    <div class="progress-percent">0%</div>
+    <button class="sound-toggle" type="button">[SOM: ON]</button>
+  </div>
+</div>
+
+<header class="site-header">
+  <div class="header-inner">
+    <a href="index.html" class="logo">VEUZ<span>.</span></a>
+    <nav class="main-nav">
+      <a href="index.html" class="nav-link">Home</a>
+      <a href="galeria.html" class="nav-link">Galeria</a>
+      <a href="beats.html" class="nav-link">Beats</a>
+      <a href="prototipos.html" class="nav-link">Protótipos</a>
+      <a href="consultoria.html" class="nav-link">Serviços</a>
+      <a href="diario/index.html" class="nav-link">Diário</a>
+    </nav>
+    <div style="display:flex;align-items:center;">
+      <button class="theme-toggle" id="theme-toggle" type="button">[DARK]</button>
+      <button class="mobile-menu-btn" id="mobile-menu-btn" type="button">☰</button>
+    </div>
+  </div>
+  <nav class="mobile-nav" id="mobile-nav">
+    <a href="index.html" class="nav-link">Home</a>
+    <a href="galeria.html" class="nav-link">Galeria</a>
+    <a href="beats.html" class="nav-link">Beats</a>
+    <a href="prototipos.html" class="nav-link">Protótipos</a>
+    <a href="consultoria.html" class="nav-link">Serviços</a>
+    <a href="diario/index.html" class="nav-link">Diário</a>
+  </nav>
+</header>
+
+<canvas id="bg-canvas"></canvas>
+<div id="bg-3d-container" style="display:none;"></div>
+<div class="bg-switch" id="bg-switch">
+  <button data-mode="2d" class="active">[2D]</button>
+  <span class="separator">•</span>
+  <button data-mode="3d">[3D]</button>
+</div>
+
+<main>
+  <div class="proto-page container">
+    <div class="proto-header">
+      <h1>PROTÓTIPOS</h1>
+      <p style="color:var(--text-muted);">Experimentos interativos em p5.js, Three.js e web nativo</p>
+    </div>
+
+    <div class="proto-layout">
+      <aside class="proto-sidebar">
+        <h3>Projetos</h3>
+        <div class="proto-list" id="proto-list">
+          <!-- Via JS -->
+        </div>
+      </aside>
+
+      <div class="proto-main">
+        <div class="proto-iframe-container">
+          <div class="proto-iframe-header">
+            <h4 id="proto-iframe-title">Preview</h4>
+            <a href="#" id="proto-github-link" target="_blank">Ver no GitHub →</a>
+          </div>
+          <div class="proto-iframe-wrapper" id="proto-iframe-wrapper">
+            <div class="placeholder">Selecione um protótipo para visualizar</div>
+          </div>
+        </div>
+
+        <div class="proto-desc" id="proto-desc">
+          <h3 id="proto-desc-title">Selecione um projeto</h3>
+          <p id="proto-desc-text">Clique em um item da lista para ver detalhes e preview do protótipo.</p>
+          <div class="proto-meta" id="proto-meta"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <p>© 2026 VEUZ — Ilustrador • Produtor • Desenvolvedor • Consultor</p>
+    <p style="margin-top:8px;">
+      <a href="https://github.com/veuz" target="_blank">GitHub</a> • 
+      <a href="https://instagram.com/veuz" target="_blank">Instagram</a> • 
+      <a href="https://soundcloud.com/veuz" target="_blank">SoundCloud</a>
+    </p>
+  </div>
+</footer>
+
+<script src="shared/js/utils.js"></script>
+<script src="shared/js/loading.js"></script>
+<script src="shared/js/background-2d.js"></script>
+<script src="shared/js/background-3d.js"></script>
+<script src="shared/js/background-switch.js"></script>
+<script src="shared/js/menu.js"></script>
+<script src="shared/js/theme-toggle.js"></script>
+
+<script>
+const prototypes = [
+  {
+    id: 'particles-audio',
+    title: 'Particles Audio Reactive',
+    tech: 'p5.js',
+    desc: 'Sistema de partículas que reagem ao áudio do microfone. Cada partícula representa uma banda de frequência, criando visualizações dinâmicas e orgânicas.',
+    iframe: 'prototipos/particles-audio/index.html',
+    github: 'https://github.com/veuz/particles-audio',
+    tags: ['p5.js', 'Web Audio API', 'Visualização']
+  },
+  {
+    id: 'shader-terrain',
+    title: 'Shader Terrain',
+    tech: 'Three.js',
+    desc: 'Terreno procedural gerado via shaders customizados. O terreno evolui em tempo real com parâmetros ajustáveis de ruído, elevação e cor.',
+    iframe: 'prototipos/shader-terrain/index.html',
+    github: 'https://github.com/veuz/shader-terrain',
+    tags: ['Three.js', 'GLSL', 'Procedural']
+  },
+  {
+    id: 'ascii-camera',
+    title: 'ASCII Camera',
+    tech: 'HTML/JS',
+    desc: 'Converte feed de câmera em arte ASCII em tempo real. Ajustável por densidade de caracteres, paleta de cores e contraste.',
+    iframe: 'prototipos/ascii-camera/index.html',
+    github: 'https://github.com/veuz/ascii-camera',
+    tags: ['Canvas 2D', 'WebRTC', 'ASCII Art']
+  },
+  {
+    id: 'fractal-tree',
+    title: 'Fractal Tree Generator',
+    tech: 'p5.js',
+    desc: 'Gerador de árvores fractais recursivas com controles interativos para ângulo, profundidade e cor. Cada árvore é única.',
+    iframe: 'prototipos/fractal-tree/index.html',
+    github: 'https://github.com/veuz/fractal-tree',
+    tags: ['p5.js', 'Recursão', 'Generativo']
+  },
+  {
+    id: 'neon-grid',
+    title: 'Neon Grid 3D',
+    tech: 'Three.js',
+    desc: 'Grid 3D estilo retro-futurista com perspectiva infinita, efeito de néon e controles de câmera. Inspirado em estética synthwave.',
+    iframe: 'prototipos/neon-grid/index.html',
+    github: 'https://github.com/veuz/neon-grid',
+    tags: ['Three.js', 'Retro', '3D']
+  }
+];
+
+let currentProto = null;
+
+function renderProtoList() {
+  const list = document.getElementById('proto-list');
+  list.innerHTML = prototypes.map((p, i) => `
+    <div class="proto-list-item ${i === 0 ? 'active' : ''}" data-index="${i}">
+      ${p.title}
+      <span class="tag">${p.tech}</span>
+    </div>
+  `).join('');
+
+  document.querySelectorAll('.proto-list-item').forEach(item => {
+    item.addEventListener('click', () => loadProto(parseInt(item.dataset.index)));
+  });
+
+  // Carregar primeiro
+  loadProto(0);
+}
+
+function loadProto(index) {
+  currentProto = prototypes[index];
+
+  // Atualizar lista
+  document.querySelectorAll('.proto-list-item').forEach((item, i) => {
+    item.classList.toggle('active', i === index);
+  });
+
+  // Atualizar iframe
+  document.getElementById('proto-iframe-title').textContent = currentProto.title;
+  document.getElementById('proto-github-link').href = currentProto.github;
+
+  const wrapper = document.getElementById('proto-iframe-wrapper');
+  wrapper.innerHTML = `<iframe src="${currentProto.iframe}" title="${currentProto.title}" sandbox="allow-scripts allow-same-origin"></iframe>`;
+
+  // Atualizar descrição
+  document.getElementById('proto-desc-title').textContent = currentProto.title;
+  document.getElementById('proto-desc-text').textContent = currentProto.desc;
+  document.getElementById('proto-meta').innerHTML = currentProto.tags.map(t => `<span>${t}</span>`).join('');
+}
+
+renderProtoList();
+</script>
+
+</body>
+</html>

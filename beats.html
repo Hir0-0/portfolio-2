@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Beats — VEUZ</title>
+  <link rel="stylesheet" href="shared/css/base.css">
+  <link rel="stylesheet" href="shared/css/loading.css">
+  <link rel="stylesheet" href="shared/css/layout.css">
+  <link rel="stylesheet" href="shared/css/terminal.css">
+  <link rel="stylesheet" href="shared/css/theme.css">
+  <style>
+    .beats-page { padding: 40px 0 80px; }
+    .beats-header { text-align: center; margin-bottom: 40px; }
+    .beats-header h1 { font-size: 3rem; margin-bottom: 8px; }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      justify-content: center;
+      gap: 0;
+      margin-bottom: 40px;
+      border-bottom: 1px solid var(--border);
+    }
+    .tab-btn {
+      background: transparent;
+      border: none;
+      border-bottom: 3px solid transparent;
+      color: var(--text-muted);
+      padding: 12px 32px;
+      font-family: var(--font-main);
+      font-size: 0.9rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+    .tab-btn:hover { color: var(--text); }
+    .tab-btn.active {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+    }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* Player */
+    .player-section {
+      display: flex;
+      gap: 40px;
+      align-items: flex-start;
+      margin-bottom: 40px;
+    }
+    .vinyl-player {
+      flex-shrink: 0;
+      width: 300px;
+      height: 300px;
+      position: relative;
+    }
+    .vinyl-disc {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background: 
+        radial-gradient(circle at 30% 30%, #333 0%, #111 40%, #222 45%, #111 50%, #000 55%, #111 60%, #000 100%);
+      position: relative;
+      animation: spin 3s linear infinite;
+      animation-play-state: paused;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+    }
+    .vinyl-disc.playing { animation-play-state: running; }
+    .vinyl-label {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 35%;
+      height: 35%;
+      border-radius: 50%;
+      background: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.6rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--bg);
+    }
+    .vinyl-hole {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--bg);
+    }
+    @keyframes spin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .player-controls {
+      flex: 1;
+    }
+    .track-info {
+      margin-bottom: 24px;
+    }
+    .track-info h3 {
+      font-size: 1.5rem;
+      color: var(--accent);
+      margin-bottom: 4px;
+    }
+    .track-info p {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+    .control-buttons {
+      display: flex;
+      gap: 16px;
+      align-items: center;
+      margin-bottom: 24px;
+    }
+    .control-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text);
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      font-family: var(--font-main);
+      font-size: 1.2rem;
+      cursor: pointer;
+      transition: all 0.3s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .control-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .control-btn.play-btn {
+      width: 60px;
+      height: 60px;
+      background: var(--accent);
+      color: var(--bg);
+      border-color: var(--accent);
+    }
+    .control-btn.play-btn:hover {
+      background: var(--highlight);
+      border-color: var(--highlight);
+    }
+    .progress-bar-container {
+      width: 100%;
+      height: 4px;
+      background: var(--bg-alt);
+      margin-bottom: 8px;
+      cursor: pointer;
+      position: relative;
+    }
+    .progress-bar-fill {
+      height: 100%;
+      background: var(--accent);
+      width: 0%;
+      transition: width 0.1s linear;
+    }
+    .time-display {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      font-family: 'Courier New', monospace;
+    }
+    .waveform {
+      width: 100%;
+      height: 60px;
+      margin-top: 16px;
+      background: var(--bg-alt);
+      position: relative;
+      overflow: hidden;
+    }
+    .waveform canvas {
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Track list */
+    .track-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .track-item {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 12px 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+    .track-item:hover, .track-item.active {
+      border-color: var(--accent);
+      background: var(--surface-alt);
+    }
+    .track-item.active {
+      border-left: 3px solid var(--accent);
+    }
+    .track-number {
+      font-family: 'Courier New', monospace;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      width: 30px;
+    }
+    .track-details { flex: 1; }
+    .track-details h4 {
+      font-size: 0.95rem;
+      margin-bottom: 2px;
+    }
+    .track-details span {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+    .track-duration {
+      font-family: 'Courier New', monospace;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    /* Visual canvas */
+    .visual-canvas {
+      width: 100%;
+      height: 120px;
+      margin-top: 24px;
+      background: var(--bg-alt);
+      border: 1px solid var(--border);
+    }
+
+    /* Radinho */
+    .radinho-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 20px;
+    }
+    .radinho-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 20px;
+      transition: all 0.3s;
+    }
+    .radinho-card:hover {
+      border-color: var(--accent);
+    }
+    .radinho-card iframe {
+      width: 100%;
+      height: 166px;
+      border: none;
+      margin-bottom: 12px;
+    }
+    .radinho-card h4 {
+      font-size: 1rem;
+      margin-bottom: 4px;
+    }
+    .radinho-card p {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin: 0;
+    }
+
+    @media (max-width: 768px) {
+      .player-section { flex-direction: column; align-items: center; }
+      .vinyl-player { width: 200px; height: 200px; }
+      .radinho-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body class="scanlines">
+
+<div id="loading-screen">
+  <div class="loading-content">
+    <pre class="ascii-logo">
+    ██╗   ██╗███████╗██╗   ██╗ █████╗ 
+    ██║   ██║██╔════╝██║   ██║██╔══██╗
+    ██║   ██║█████╗  ██║   ██║███████║
+    ╚██╗ ██╔╝██╔══╝  ██║   ██║██╔══██║
+     ╚████╔╝ ██║     ╚██████╔╝██║  ██║
+      ╚═══╝  ╚═╝      ╚═════╝ ╚═╝  ╚═╝
+    </pre>
+    <div class="loading-text">CARREGANDO_<span class="cursor"></span></div>
+    <div class="progress-container"><div class="progress-bar"></div></div>
+    <div class="progress-percent">0%</div>
+    <button class="sound-toggle" type="button">[SOM: ON]</button>
+  </div>
+</div>
+
+<header class="site-header">
+  <div class="header-inner">
+    <a href="index.html" class="logo">VEUZ<span>.</span></a>
+    <nav class="main-nav">
+      <a href="index.html" class="nav-link">Home</a>
+      <a href="galeria.html" class="nav-link">Galeria</a>
+      <a href="beats.html" class="nav-link">Beats</a>
+      <a href="prototipos.html" class="nav-link">Protótipos</a>
+      <a href="consultoria.html" class="nav-link">Serviços</a>
+      <a href="diario/index.html" class="nav-link">Diário</a>
+    </nav>
+    <div style="display:flex;align-items:center;">
+      <button class="theme-toggle" id="theme-toggle" type="button">[DARK]</button>
+      <button class="mobile-menu-btn" id="mobile-menu-btn" type="button">☰</button>
+    </div>
+  </div>
+  <nav class="mobile-nav" id="mobile-nav">
+    <a href="index.html" class="nav-link">Home</a>
+    <a href="galeria.html" class="nav-link">Galeria</a>
+    <a href="beats.html" class="nav-link">Beats</a>
+    <a href="prototipos.html" class="nav-link">Protótipos</a>
+    <a href="consultoria.html" class="nav-link">Serviços</a>
+    <a href="diario/index.html" class="nav-link">Diário</a>
+  </nav>
+</header>
+
+<canvas id="bg-canvas"></canvas>
+<div id="bg-3d-container" style="display:none;"></div>
+<div class="bg-switch" id="bg-switch">
+  <button data-mode="2d" class="active">[2D]</button>
+  <span class="separator">•</span>
+  <button data-mode="3d">[3D]</button>
+</div>
+
+<main>
+  <div class="beats-page container">
+    <div class="beats-header">
+      <h1>BEATS</h1>
+      <p style="color:var(--text-muted);">Produções autorais e playlist do radinho</p>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="producoes">Produções Autorais</button>
+      <button class="tab-btn" data-tab="radinho">Mais Tocadas no Radinho</button>
+    </div>
+
+    <!-- Aba Produções -->
+    <div class="tab-panel active" id="tab-producoes">
+      <div class="player-section">
+        <div class="vinyl-player">
+          <div class="vinyl-disc" id="vinyl-disc">
+            <div class="vinyl-label">VEUZ</div>
+            <div class="vinyl-hole"></div>
+          </div>
+        </div>
+
+        <div class="player-controls">
+          <div class="track-info">
+            <h3 id="track-title">Selecione uma faixa</h3>
+            <p id="track-artist">—</p>
+          </div>
+
+          <div class="control-buttons">
+            <button class="control-btn" id="prev-btn">‹‹</button>
+            <button class="control-btn play-btn" id="play-btn">▶</button>
+            <button class="control-btn" id="next-btn">››</button>
+          </div>
+
+          <div class="progress-bar-container" id="progress-container">
+            <div class="progress-bar-fill" id="progress-fill"></div>
+          </div>
+          <div class="time-display">
+            <span id="current-time">0:00</span>
+            <span id="total-time">0:00</span>
+          </div>
+
+          <div class="waveform">
+            <canvas id="waveform-canvas"></canvas>
+          </div>
+
+          <canvas class="visual-canvas" id="visual-canvas"></canvas>
+        </div>
+      </div>
+
+      <div class="track-list" id="track-list">
+        <!-- Tracks via JS -->
+      </div>
+    </div>
+
+    <!-- Aba Radinho -->
+    <div class="tab-panel" id="tab-radinho">
+      <div class="radinho-grid" id="radinho-grid">
+        <!-- SoundCloud/Youtube embeds -->
+        <div class="radinho-card">
+          <iframe src="https://w.soundcloud.com/player/?url=https%3A//api.soundcloud.com/tracks/123456789&color=%2304b2d9&auto_play=false&hide_related=true&show_comments=false&show_user=true&show_reposts=false&show_teaser=false" scrolling="no" frameborder="no"></iframe>
+          <h4>Track Exemplo SoundCloud</h4>
+          <p>Adicione suas tracks favoritas do SoundCloud aqui</p>
+        </div>
+        <div class="radinho-card">
+          <iframe src="https://www.youtube.com/embed/dQw4w9WgXcQ" title="YouTube" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen style="width:100%;height:200px;"></iframe>
+          <h4>Track Exemplo YouTube</h4>
+          <p>Adicione seus vídeos favoritos do YouTube aqui</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <p>© 2026 VEUZ — Ilustrador • Produtor • Desenvolvedor • Consultor</p>
+    <p style="margin-top:8px;">
+      <a href="https://github.com/veuz" target="_blank">GitHub</a> • 
+      <a href="https://instagram.com/veuz" target="_blank">Instagram</a> • 
+      <a href="https://soundcloud.com/veuz" target="_blank">SoundCloud</a>
+    </p>
+  </div>
+</footer>
+
+<script src="shared/js/utils.js"></script>
+<script src="shared/js/loading.js"></script>
+<script src="shared/js/background-2d.js"></script>
+<script src="shared/js/background-3d.js"></script>
+<script src="shared/js/background-switch.js"></script>
+<script src="shared/js/menu.js"></script>
+<script src="shared/js/theme-toggle.js"></script>
+
+<script>
+// Dados das tracks
+const tracks = [
+  { id: 1, title: "Neon Dreams", artist: "VEUZ", duration: "3:42", src: "beats/neon-dreams.mp3", cover: "beats/covers/neon.jpg" },
+  { id: 2, title: "Cyber Funk", artist: "VEUZ", duration: "4:15", src: "beats/cyber-funk.mp3", cover: "beats/covers/cyber.jpg" },
+  { id: 3, title: "Midnight Drive", artist: "VEUZ", duration: "3:28", src: "beats/midnight-drive.mp3", cover: "beats/covers/midnight.jpg" },
+  { id: 4, title: "Glitch Hop", artist: "VEUZ", duration: "3:55", src: "beats/glitch-hop.mp3", cover: "beats/covers/glitch.jpg" },
+  { id: 5, title: "Analog Warmth", artist: "VEUZ", duration: "4:02", src: "beats/analog-warmth.mp3", cover: "beats/covers/analog.jpg" },
+];
+
+let currentTrackIndex = -1;
+let isPlaying = false;
+let audio = null;
+let progressInterval = null;
+let visualInterval = null;
+
+// Tabs
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+  });
+});
+
+// Render track list
+function renderTracks() {
+  const list = document.getElementById('track-list');
+  list.innerHTML = tracks.map((track, i) => `
+    <div class="track-item ${i === currentTrackIndex ? 'active' : ''}" data-index="${i}">
+      <span class="track-number">${String(i + 1).padStart(2, '0')}</span>
+      <div class="track-details">
+        <h4>${track.title}</h4>
+        <span>${track.artist}</span>
+      </div>
+      <span class="track-duration">${track.duration}</span>
+    </div>
+  `).join('');
+
+  document.querySelectorAll('.track-item').forEach(item => {
+    item.addEventListener('click', () => loadTrack(parseInt(item.dataset.index)));
+  });
+}
+
+function loadTrack(index) {
+  if (currentTrackIndex === index && audio) {
+    togglePlay();
+    return;
+  }
+
+  currentTrackIndex = index;
+  const track = tracks[index];
+
+  document.getElementById('track-title').textContent = track.title;
+  document.getElementById('track-artist').textContent = track.artist;
+  document.getElementById('total-time').textContent = track.duration;
+
+  // Criar novo audio
+  if (audio) {
+    audio.pause();
+    audio.src = '';
+  }
+  audio = new Audio(track.src);
+  audio.addEventListener('ended', () => nextTrack());
+  audio.addEventListener('loadedmetadata', () => {
+    document.getElementById('total-time').textContent = formatTime(audio.duration);
+  });
+
+  isPlaying = false;
+  togglePlay();
+  renderTracks();
+}
+
+function togglePlay() {
+  if (!audio) return;
+
+  if (isPlaying) {
+    audio.pause();
+    isPlaying = false;
+    document.getElementById('play-btn').textContent = '▶';
+    document.getElementById('vinyl-disc').classList.remove('playing');
+    clearInterval(progressInterval);
+    clearInterval(visualInterval);
+  } else {
+    audio.play().catch(() => {});
+    isPlaying = true;
+    document.getElementById('play-btn').textContent = '⏸';
+    document.getElementById('vinyl-disc').classList.add('playing');
+    progressInterval = setInterval(updateProgress, 100);
+    startVisuals();
+  }
+}
+
+function nextTrack() {
+  const next = (currentTrackIndex + 1) % tracks.length;
+  loadTrack(next);
+}
+
+function prevTrack() {
+  const prev = (currentTrackIndex - 1 + tracks.length) % tracks.length;
+  loadTrack(prev);
+}
+
+function updateProgress() {
+  if (!audio) return;
+  const pct = (audio.currentTime / audio.duration) * 100;
+  document.getElementById('progress-fill').style.width = pct + '%';
+  document.getElementById('current-time').textContent = formatTime(audio.currentTime);
+}
+
+function formatTime(seconds) {
+  if (isNaN(seconds)) return '0:00';
+  const m = Math.floor(seconds / 60);
+  const s = Math.floor(seconds % 60);
+  return `${m}:${String(s).padStart(2, '0')}`;
+}
+
+// Waveform visual
+function drawWaveform() {
+  const canvas = document.getElementById('waveform-canvas');
+  const ctx = canvas.getContext('2d');
+  canvas.width = canvas.offsetWidth;
+  canvas.height = canvas.offsetHeight;
+
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim();
+
+  const bars = 60;
+  const barWidth = canvas.width / bars;
+
+  for (let i = 0; i < bars; i++) {
+    const height = Utils.random(10, canvas.height * 0.8);
+    ctx.fillRect(i * barWidth, (canvas.height - height) / 2, barWidth - 2, height);
+  }
+}
+
+// Visual canvas reativo
+function startVisuals() {
+  const canvas = document.getElementById('visual-canvas');
+  const ctx = canvas.getContext('2d');
+  canvas.width = canvas.offsetWidth;
+  canvas.height = canvas.offsetHeight;
+
+  visualInterval = setInterval(() => {
+    ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--bg-alt').trim();
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    const bars = 40;
+    const barWidth = canvas.width / bars;
+    const accent = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim();
+
+    for (let i = 0; i < bars; i++) {
+      const height = Utils.random(5, canvas.height * (isPlaying ? 0.9 : 0.3));
+      ctx.fillStyle = accent;
+      ctx.globalAlpha = 0.6;
+      ctx.fillRect(i * barWidth, canvas.height - height, barWidth - 2, height);
+    }
+    ctx.globalAlpha = 1;
+  }, 100);
+}
+
+// Event listeners
+document.getElementById('play-btn').addEventListener('click', togglePlay);
+document.getElementById('next-btn').addEventListener('click', nextTrack);
+document.getElementById('prev-btn').addEventListener('click', prevTrack);
+
+document.getElementById('progress-container').addEventListener('click', (e) => {
+  if (!audio) return;
+  const rect = e.currentTarget.getBoundingClientRect();
+  const pct = (e.clientX - rect.left) / rect.width;
+  audio.currentTime = audio.duration * pct;
+});
+
+// Inicializar
+renderTracks();
+drawWaveform();
+
+// Redesenhar waveform ao mudar tema
+document.addEventListener('themeChange', drawWaveform);
+</script>
+
+</body>
+</html>

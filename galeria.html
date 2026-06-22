@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Galeria — VEUZ</title>
+  <link rel="stylesheet" href="shared/css/base.css">
+  <link rel="stylesheet" href="shared/css/loading.css">
+  <link rel="stylesheet" href="shared/css/layout.css">
+  <link rel="stylesheet" href="shared/css/terminal.css">
+  <link rel="stylesheet" href="shared/css/theme.css">
+  <style>
+    .gallery-page { padding: 40px 0 80px; }
+    .gallery-header {
+      text-align: center;
+      margin-bottom: 40px;
+    }
+    .gallery-header h1 {
+      font-size: 3rem;
+      margin-bottom: 8px;
+    }
+    .gallery-filters {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-bottom: 40px;
+    }
+    .filter-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 8px 20px;
+      font-family: var(--font-main);
+      font-size: 0.8rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+    .filter-btn:hover, .filter-btn.active {
+      background: var(--accent);
+      color: var(--bg);
+      border-color: var(--accent);
+    }
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 20px;
+    }
+    .gallery-item {
+      position: relative;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      cursor: pointer;
+      transition: all 0.3s;
+      background: var(--surface);
+    }
+    .gallery-item:hover {
+      transform: translateY(-4px);
+      border-color: var(--accent);
+      box-shadow: 0 8px 24px var(--shadow);
+    }
+    .gallery-item img, .gallery-item video {
+      width: 100%;
+      height: 280px;
+      object-fit: cover;
+      display: block;
+    }
+    .gallery-item .item-overlay {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      padding: 20px;
+      background: linear-gradient(transparent, rgba(0,0,0,0.8));
+      color: #fff;
+      transform: translateY(100%);
+      transition: transform 0.3s;
+    }
+    .gallery-item:hover .item-overlay {
+      transform: translateY(0);
+    }
+    .item-overlay h4 {
+      font-size: 1rem;
+      margin-bottom: 4px;
+    }
+    .item-overlay span {
+      font-size: 0.75rem;
+      opacity: 0.8;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    /* Lightbox */
+    .lightbox {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.95);
+      z-index: 10001;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 40px;
+    }
+    .lightbox.open { display: flex; }
+    .lightbox-content {
+      display: flex;
+      max-width: 1200px;
+      width: 100%;
+      max-height: 90vh;
+      gap: 24px;
+    }
+    .lightbox-media {
+      flex: 2;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .lightbox-media img, .lightbox-media video {
+      max-width: 100%;
+      max-height: 80vh;
+      object-fit: contain;
+    }
+    .lightbox-info {
+      flex: 1;
+      background: var(--surface);
+      padding: 32px;
+      overflow-y: auto;
+      max-height: 80vh;
+      border: 1px solid var(--border);
+    }
+    .lightbox-info h3 {
+      color: var(--accent);
+      margin-bottom: 16px;
+    }
+    .lightbox-info p {
+      color: var(--text);
+      font-size: 0.9rem;
+      line-height: 1.7;
+    }
+    .lightbox-close {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      background: transparent;
+      border: 1px solid #fff;
+      color: #fff;
+      width: 40px;
+      height: 40px;
+      font-size: 1.5rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .lightbox-nav {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      background: transparent;
+      border: 1px solid #fff;
+      color: #fff;
+      width: 50px;
+      height: 50px;
+      font-size: 1.5rem;
+      cursor: pointer;
+    }
+    .lightbox-prev { left: 20px; }
+    .lightbox-next { right: 20px; }
+
+    /* Paginação */
+    .pagination {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 40px;
+    }
+    .page-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text);
+      width: 40px;
+      height: 40px;
+      font-family: var(--font-main);
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+    .page-btn:hover, .page-btn.active {
+      background: var(--accent);
+      color: var(--bg);
+      border-color: var(--accent);
+    }
+
+    @media (max-width: 768px) {
+      .lightbox-content { flex-direction: column; }
+      .lightbox-info { max-height: 40vh; }
+      .gallery-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+    }
+  </style>
+</head>
+<body class="scanlines">
+
+<div id="loading-screen">
+  <div class="loading-content">
+    <pre class="ascii-logo">
+    ██╗   ██╗███████╗██╗   ██╗ █████╗ 
+    ██║   ██║██╔════╝██║   ██║██╔══██╗
+    ██║   ██║█████╗  ██║   ██║███████║
+    ╚██╗ ██╔╝██╔══╝  ██║   ██║██╔══██║
+     ╚████╔╝ ██║     ╚██████╔╝██║  ██║
+      ╚═══╝  ╚═╝      ╚═════╝ ╚═╝  ╚═╝
+    </pre>
+    <div class="loading-text">CARREGANDO_<span class="cursor"></span></div>
+    <div class="progress-container"><div class="progress-bar"></div></div>
+    <div class="progress-percent">0%</div>
+    <button class="sound-toggle" type="button">[SOM: ON]</button>
+  </div>
+</div>
+
+<header class="site-header">
+  <div class="header-inner">
+    <a href="index.html" class="logo">VEUZ<span>.</span></a>
+    <nav class="main-nav">
+      <a href="index.html" class="nav-link">Home</a>
+      <a href="galeria.html" class="nav-link">Galeria</a>
+      <a href="beats.html" class="nav-link">Beats</a>
+      <a href="prototipos.html" class="nav-link">Protótipos</a>
+      <a href="consultoria.html" class="nav-link">Serviços</a>
+      <a href="diario/index.html" class="nav-link">Diário</a>
+    </nav>
+    <div style="display:flex;align-items:center;">
+      <button class="theme-toggle" id="theme-toggle" type="button">[DARK]</button>
+      <button class="mobile-menu-btn" id="mobile-menu-btn" type="button">☰</button>
+    </div>
+  </div>
+  <nav class="mobile-nav" id="mobile-nav">
+    <a href="index.html" class="nav-link">Home</a>
+    <a href="galeria.html" class="nav-link">Galeria</a>
+    <a href="beats.html" class="nav-link">Beats</a>
+    <a href="prototipos.html" class="nav-link">Protótipos</a>
+    <a href="consultoria.html" class="nav-link">Serviços</a>
+    <a href="diario/index.html" class="nav-link">Diário</a>
+  </nav>
+</header>
+
+<canvas id="bg-canvas"></canvas>
+<div id="bg-3d-container" style="display:none;"></div>
+<div class="bg-switch" id="bg-switch">
+  <button data-mode="2d" class="active">[2D]</button>
+  <span class="separator">•</span>
+  <button data-mode="3d">[3D]</button>
+</div>
+
+<main>
+  <div class="gallery-page container">
+    <div class="gallery-header">
+      <h1>GALERIA</h1>
+      <p style="color:var(--text-muted);">Arte digital, sketches e personagens</p>
+    </div>
+
+    <div class="gallery-filters">
+      <button class="filter-btn active" data-filter="all">Tudo</button>
+      <button class="filter-btn" data-filter="digital">Digital</button>
+      <button class="filter-btn" data-filter="sketch">Sketch</button>
+      <button class="filter-btn" data-filter="personagem">Personagem</button>
+      <button class="filter-btn" data-filter="motion">Motion</button>
+    </div>
+
+    <div class="gallery-grid" id="gallery-grid">
+      <!-- Items serão gerados via JS -->
+    </div>
+
+    <div class="pagination" id="pagination"></div>
+  </div>
+</main>
+
+<!-- Lightbox -->
+<div class="lightbox" id="lightbox">
+  <button class="lightbox-close" id="lightbox-close">×</button>
+  <button class="lightbox-nav lightbox-prev" id="lightbox-prev">‹</button>
+  <button class="lightbox-nav lightbox-next" id="lightbox-next">›</button>
+  <div class="lightbox-content">
+    <div class="lightbox-media" id="lightbox-media"></div>
+    <div class="lightbox-info" id="lightbox-info"></div>
+  </div>
+</div>
+
+<footer class="site-footer">
+  <div class="container">
+    <p>© 2026 VEUZ — Ilustrador • Produtor • Desenvolvedor • Consultor</p>
+    <p style="margin-top:8px;">
+      <a href="https://github.com/veuz" target="_blank">GitHub</a> • 
+      <a href="https://instagram.com/veuz" target="_blank">Instagram</a> • 
+      <a href="https://soundcloud.com/veuz" target="_blank">SoundCloud</a>
+    </p>
+  </div>
+</footer>
+
+<script src="shared/js/utils.js"></script>
+<script src="shared/js/loading.js"></script>
+<script src="shared/js/background-2d.js"></script>
+<script src="shared/js/background-3d.js"></script>
+<script src="shared/js/background-switch.js"></script>
+<script src="shared/js/menu.js"></script>
+<script src="shared/js/theme-toggle.js"></script>
+
+<script>
+// Dados da galeria (exemplo)
+const galleryData = [
+  { id: 1, title: "Cyberpunk City", category: "digital", type: "image", src: "galeria/cyberpunk.jpg", desc: "Concept art de uma cidade cyberpunk com néons e chuva ácida. Processo criativo envolveu sketch inicial no Procreate e finalização no Photoshop." },
+  { id: 2, title: "Character Study #1", category: "personagem", type: "image", src: "galeria/char1.jpg", desc: "Estudo de personagem para projeto de RPG. Foco em expressões faciais e roupas futuristas." },
+  { id: 3, title: "Abstract Motion", category: "motion", type: "video", src: "galeria/motion1.mp4", desc: "Animação abstrata gerada proceduralmente usando p5.js e shaders customizados." },
+  { id: 4, title: "Forest Spirit", category: "sketch", type: "image", src: "galeria/forest.jpg", desc: "Sketch rápido de um espírito da floresta. Técnica: lápis + digital painting." },
+  { id: 5, title: "Neon Portrait", category: "digital", type: "image", src: "galeria/neon.jpg", desc: "Retrato com iluminação neon. Estudo de luz e sombra em ambientes artificiais." },
+  { id: 6, title: "Mecha Design", category: "personagem", type: "image", src: "galeria/mecha.jpg", desc: "Design de mecha para jogo indie. Processo: blocking → detalhamento → render." },
+  { id: 7, title: "Glitch Art", category: "digital", type: "image", src: "galeria/glitch.jpg", desc: "Arte glitch manipulada via databending e pixel sorting." },
+  { id: 8, title: "Daily Sketch", category: "sketch", type: "image", src: "galeria/daily.jpg", desc: "Sketch diário de 30 minutos. Foco em gesto e anatomia." },
+  { id: 9, title: "Particle Flow", category: "motion", type: "video", src: "galeria/particles.mp4", desc: "Sistema de partículas reativo ao áudio. Feito com Three.js." },
+];
+
+const ITEMS_PER_PAGE = 6;
+let currentPage = 1;
+let currentFilter = 'all';
+let currentLightboxIndex = 0;
+let filteredItems = [];
+
+function filterItems() {
+  filteredItems = currentFilter === 'all' 
+    ? galleryData 
+    : galleryData.filter(item => item.category === currentFilter);
+  currentPage = 1;
+  renderGallery();
+  renderPagination();
+}
+
+function renderGallery() {
+  const grid = document.getElementById('gallery-grid');
+  const start = (currentPage - 1) * ITEMS_PER_PAGE;
+  const end = start + ITEMS_PER_PAGE;
+  const items = filteredItems.slice(start, end);
+
+  grid.innerHTML = items.map((item, index) => `
+    <div class="gallery-item" data-index="${start + index}" onclick="openLightbox(${start + index})">
+      ${item.type === 'video' 
+        ? `<video src="${item.src}" loading="lazy" muted loop playsinline></video>`
+        : `<img src="${item.src}" alt="${item.title}" loading="lazy" onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22400%22 height=%22300%22><rect fill=%22${getComputedStyle(document.documentElement).getPropertyValue('--surface').trim()}%22 width=%22400%22 height=%22300%22/><text fill=%22${getComputedStyle(document.documentElement).getPropertyValue('--text-muted').trim()}%22 x=%2250%%22 y=%2250%%22 text-anchor=%22middle%22 font-family=%22monospace%22>${item.title}</text></svg>'">`
+      }
+      <div class="item-overlay">
+        <h4>${item.title}</h4>
+        <span>${item.category}</span>
+      </div>
+    </div>
+  `).join('');
+}
+
+function renderPagination() {
+  const totalPages = Math.ceil(filteredItems.length / ITEMS_PER_PAGE);
+  const pagination = document.getElementById('pagination');
+
+  if (totalPages <= 1) {
+    pagination.innerHTML = '';
+    return;
+  }
+
+  let html = '';
+  for (let i = 1; i <= totalPages; i++) {
+    html += `<button class="page-btn ${i === currentPage ? 'active' : ''}" onclick="goToPage(${i})">${i}</button>`;
+  }
+  pagination.innerHTML = html;
+}
+
+function goToPage(page) {
+  currentPage = page;
+  renderGallery();
+  renderPagination();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function openLightbox(index) {
+  currentLightboxIndex = index;
+  const item = filteredItems[index];
+  const lightbox = document.getElementById('lightbox');
+  const media = document.getElementById('lightbox-media');
+  const info = document.getElementById('lightbox-info');
+
+  media.innerHTML = item.type === 'video'
+    ? `<video src="${item.src}" controls autoplay style="max-width:100%;max-height:80vh;"></video>`
+    : `<img src="${item.src}" alt="${item.title}" style="max-width:100%;max-height:80vh;">`;
+
+  info.innerHTML = `
+    <h3>${item.title}</h3>
+    <p><strong>Categoria:</strong> ${item.category}</p>
+    <p style="margin-top:16px;">${item.desc}</p>
+    <p style="margin-top:16px;color:var(--text-muted);font-size:0.8rem;">${index + 1} / ${filteredItems.length}</p>
+  `;
+
+  lightbox.classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeLightbox() {
+  document.getElementById('lightbox').classList.remove('open');
+  document.body.style.overflow = '';
+  document.getElementById('lightbox-media').innerHTML = '';
+}
+
+function nextLightbox() {
+  currentLightboxIndex = (currentLightboxIndex + 1) % filteredItems.length;
+  openLightbox(currentLightboxIndex);
+}
+
+function prevLightbox() {
+  currentLightboxIndex = (currentLightboxIndex - 1 + filteredItems.length) % filteredItems.length;
+  openLightbox(currentLightboxIndex);
+}
+
+// Event listeners
+document.querySelectorAll('.filter-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    currentFilter = btn.dataset.filter;
+    filterItems();
+  });
+});
+
+document.getElementById('lightbox-close').addEventListener('click', closeLightbox);
+document.getElementById('lightbox-next').addEventListener('click', nextLightbox);
+document.getElementById('lightbox-prev').addEventListener('click', prevLightbox);
+
+document.getElementById('lightbox').addEventListener('click', (e) => {
+  if (e.target.id === 'lightbox') closeLightbox();
+});
+
+document.addEventListener('keydown', (e) => {
+  if (!document.getElementById('lightbox').classList.contains('open')) return;
+  if (e.key === 'Escape') closeLightbox();
+  if (e.key === 'ArrowRight') nextLightbox();
+  if (e.key === 'ArrowLeft') prevLightbox();
+});
+
+// Inicializar
+filterItems();
+</script>
+
+</body>
+</html>
